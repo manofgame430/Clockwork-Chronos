@@ -521,3 +521,77 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-
     padding-bottom: 14px;
     border-bottom: 1px solid #e6dfcc;
 }
+/* 18. LANDING PAGE */
+.hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    gap: 40px;
+    padding: clamp(28px, 6vw, 72px);
+    background: var(--navy);
+    border-bottom: 4px solid var(--gold);
+    border-radius: 12px;
+}
+.hero h1 {
+    font: 600 clamp(30px, 4.5vw, 54px)/1.15 'Cinzel', serif;
+    color: var(--gold-light);
+    margin-bottom: 18px;
+}
+.hero p { max-width: 46ch; margin-bottom: 28px; color: #c5cbd0; font-size: 17px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.clock {
+    position: relative;
+    justify-self: end;
+    width: min(300px, 65vw);
+    aspect-ratio: 1;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle closest-side, var(--navy) 86%, transparent 87%),
+        repeating-conic-gradient(from -0.6deg, var(--gold) 0 1.2deg, transparent 1.2deg 30deg),
+        var(--navy);
+}
+.hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 4px;
+    background: var(--gold-light);
+}
+.hand-hour { width: 6px; height: 24%; margin-left: -3px; transform: rotate(305deg); }
+.hand-minute { width: 4px; height: 34%; margin-left: -2px; transform: rotate(60deg); }
+.hand-second { width: 2px; height: 38%; margin-left: -1px; background: var(--cream); }
+.clock::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 7px);
+    border-radius: 50%;
+    background: var(--gold);
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 36px;
+    padding: 56px 0;
+}
+.features div { padding-top: 18px; border-top: 2px solid var(--gold); }
+.features h2, .cta h2 { font: 600 21px 'Cinzel', serif; color: var(--navy); margin-bottom: 8px; }
+.features p { color: #5f6970; }
+
+.cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-top: 32px;
+    border-top: 1px solid #ddd3bd;
+}
+
+@media (max-width: 750px) {
+    .hero { grid-template-columns: 1fr; }
+    .clock { justify-self: start; }
+}
