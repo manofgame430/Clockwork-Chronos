@@ -1,0 +1,35 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Clockwork Chronos
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Welcome to Clockwork Chronos</h1>
+
+    <p>
+        Your central workspace for projects,
+        collaboration and productivity.
+    </p>
+</div>
+
+<div class="card">
+
+    <h2>Welcome, {{ user.username }}.</h2>
+
+    <p>
+        Your Clockwork Chronos workspace is ready.
+    </p>
+
+    <br>
+
+    <a href="{% url 'profile' %}" class="btn btn-gold">
+        Manage My Profile
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>My Profile</h1>
+<p>Manage your Clockwork Chronos profile information.</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save Changes
+    </button>
+</form>
+
+<a href="{% url 'home' %}">
+    Return to Dashboard
+</a>
+
+{% endblock %}
