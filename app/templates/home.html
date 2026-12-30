@@ -1,35 +1,24 @@
-
 {% extends "base.html" %}
 
-{% block title %}
-Dashboard | Clockwork Chronos
-{% endblock %}
+{% block title %}Dashboard | Clockwork Chronos{% endblock %}
 
 {% block content %}
-
 <div class="page-heading">
-    <h1>Welcome to Clockwork Chronos</h1>
-
-    <p>
-        Your central workspace for projects,
-        collaboration and productivity.
-    </p>
+    <h1>Welcome, {{ user.username }}</h1>
+    <p>Your central workspace for projects, collaboration and productivity.</p>
 </div>
 
-<div class="card">
+<div class="dashboard-grid">
+    <section class="card">
+        <h2>Start a project</h2>
+        <p>Set up a new project in your workspace.</p>
+        <a href="{% url 'project_create' %}" class="btn btn-gold">Create project</a>
+    </section>
 
-    <h2>Welcome, {{ user.username }}.</h2>
-
-    <p>
-        Your Clockwork Chronos workspace is ready.
-    </p>
-
-    <br>
-
-    <a href="{% url 'profile' %}" class="btn btn-gold">
-        Manage My Profile
-    </a>
-
+    <section class="card">
+        <h2>Your profile</h2>
+        <p>Keep your account details up to date.</p>
+        <a href="{% url 'profile' %}" class="btn btn-outline">Manage profile</a>
+    </section>
 </div>
-
 {% endblock %}

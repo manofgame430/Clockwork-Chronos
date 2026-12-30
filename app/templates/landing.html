@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Clockwork Chronos | Precision in Progress{% endblock %}
+
+
+{% block content %}
+<section class="hero">
+    <div>
+        <h1>Keep every project running on time.</h1>
+        <p>Clockwork Chronos brings project, workforce and contract management into one workspace.</p>
+        <div class="hero-actions">
+            <a href="{% url 'register' %}" class="btn btn-gold">Get started</a>
+            <a href="{% url 'login' %}" class="btn btn-outline">Log in</a>
+        </div>
+    </div>
+
+    <div class="clock" aria-hidden="true">
+        <span class="hand hand-hour"></span>
+        <span class="hand hand-minute"></span>
+        <span class="hand hand-second"></span>
+    </div>
+</section>
+
+<section class="features">
+    <div>
+        <h2>Projects</h2>
+        <p>Set up each project and keep its details in one place.</p>
+    </div>
+    <div>
+        <h2>Workforce</h2>
+        <p>Keep track of the people behind the work.</p>
+    </div>
+    <div>
+        <h2>Contracts</h2>
+        <p>Keep contracts organized alongside your projects.</p>
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Ready to start the clock?</h2>
+    <a href="{% url 'register' %}" class="btn btn-primary">Create your account</a>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function tick() {
+    const now = new Date();
+    const seconds = now.getSeconds();
+    const minutes = now.getMinutes() + seconds / 60;
+    const hours = (now.getHours() % 12) + minutes / 60;
+    document.querySelector(".hand-hour").style.transform = `rotate(${hours * 30}deg)`;
+    document.querySelector(".hand-minute").style.transform = `rotate(${minutes * 6}deg)`;
+    document.querySelector(".hand-second").style.transform = `rotate(${seconds * 6}deg)`;
+}
+tick();
+setInterval(tick, 1000);
+</script>
+{% endblock %}

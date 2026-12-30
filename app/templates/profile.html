@@ -1,21 +1,55 @@
 {% extends "base.html" %}
+
+{% block title %}My Profile | Clockwork Chronos{% endblock %}
+
 {% block content %}
+<div class="page-heading">
+    <h1>My Profile</h1>
+    <p>Manage your Clockwork Chronos profile information.</p>
+</div>
 
-<h1>My Profile</h1>
-<p>Manage your Clockwork Chronos profile information.</p>
+<div class="form-card">
+{% if request.GET.edit or form.errors %}
 
-<form method="POST">
-    {% csrf_token %}
+    <!-- EDIT MODE -->
+    <form method="post" action="{% url 'profile' %}" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
 
-    {{ form.as_p }}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
 
-    <button type="submit">
-        Save Changes
-    </button>
-</form>
+        {% for field in form.visible_fields %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <div class="form-help">{{ field.help_text|safe }}</div>
+                {% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
 
-<a href="{% url 'home' %}">
-    Return to Dashboard
-</a>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{% url 'profile' %}" class="text-link">Cancel</a>
+        </div>
+    </form>
 
+{% else %}
+
+    <!-- VIEW MODE -->
+    <dl class="profile-list">
+        {% for field in form.visible_fields %}
+            <dt>{{ field.label }}</dt>
+            <dd>{% if not field.value %}Not added yet{% elif field.field.choices %}{% for value, label in field.field.choices %}{% if value|stringformat:"s" == field.value|stringformat:"s" %}{{ label }}{% endif %}{% endfor %}{% else %}{{ field.value }}{% endif %}</dd>
+        {% endfor %}
+    </dl>
+
+    <div class="form-actions">
+        <a href="?edit=1" class="btn btn-primary">Edit profile</a>
+        <a href="{% url 'home' %}" class="text-link">Return to dashboard</a>
+    </div>
+
+{% endif %}
+</div>
 {% endblock %}

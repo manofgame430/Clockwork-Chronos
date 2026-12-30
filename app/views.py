@@ -25,10 +25,11 @@ def register_view(request):
     })
 
 
-@login_required
 def home_view(request):
-    return render(request, "home.html")
+    if not request.user.is_authenticated:
+        return render(request, "landing.html")
 
+    return render(request, "home.html")
 
 @login_required
 def profile_view(request):
