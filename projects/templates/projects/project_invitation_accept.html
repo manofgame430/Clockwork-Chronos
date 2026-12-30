@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Accept Project Invitation | Clockwork Chronos{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card">
+        <h1>Project Invitation</h1>
+
+        <p>
+            You have been invited to join
+            <strong>{{ invitation.project.name }}</strong>.
+        </p>
+
+        <p>
+            Invited email: {{ invitation.invited_email }}
+        </p>
+
+        <p>
+            Project role: {{ invitation.role.name }}
+        </p>
+
+        <p>
+            Invited by: {{ invitation.invited_by.username }}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                Accept Invitation
+            </button>
+        </form>
+
+        <form
+            method="POST"
+            action="{% url 'project_invitation_decline' invitation.token %}"
+        >
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">
+                Decline Invitation
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

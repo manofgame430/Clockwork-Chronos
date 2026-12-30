@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Projects | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>My Projects</h1>
+    <p>View and manage your projects.</p>
+</div>
+
+<div class="project-actions">
+    <a href="{% url 'project_create' %}" class="btn btn-primary">
+        Create New Project
+    </a>
+</div>
+
+<div class="project-grid">
+
+    {% for membership in memberships %}
+        <div class="project-card">
+
+            <h2>
+                {{ membership.project.name }}
+            </h2>
+
+            <p>
+                {{ membership.project.description|default:"No description provided."|truncatewords:25 }}
+            </p>
+
+            <div class="project-meta">
+                <span>
+                    Role: {{ membership.role.name }}
+                </span>
+            </div>
+
+            {% if membership.project.owner_id == request.user.id %}
+                <span class="project-owner-label">
+                    Project Owner
+                </span>
+            {% endif %}
+
+            <a
+                href="{% url 'project_detail' membership.project.id %}"
+                class="btn btn-primary"
+            >
+                Open Project
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-projects">
+            <h2>No Projects Yet</h2>
+
+            <p>
+                You are not currently a member of any active projects.
+            </p>
+
+            <a href="{% url 'project_create' %}" class="btn btn-primary">
+                Create Your First Project
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

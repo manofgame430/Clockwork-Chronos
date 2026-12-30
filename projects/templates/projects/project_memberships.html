@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}
+Project Memberships | Clockwork Chronos
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Project Memberships</h1>
+    <p>Manage the people participating in {{ project.name }}.</p>
+</div>
+
+<div class="content-card">
+
+    <h2>All Members</h2>
+
+    {% if members %}
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Project Role</th>
+                        <th>Membership Status</th>
+                        <th>Joined</th>
+                        <th>Change Role</th>
+                        <th>Membership Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for member in members %}
+                        <tr>
+                            <td>
+                                {{ member.user.username }}
+
+                                {% if member.user_id == project.owner_id %}
+                                    <strong>(Owner)</strong>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ member.role.name }}</td>
+
+                            <td>{{ member.get_status_display }}</td>
+
+                            <td>
+                                {{ member.joined_at|date:"F j, Y" }}
+                            </td>
+
+                            <td>
+                                {% if member.user_id == project.owner_id %}
+
+                                    Owner protected
+
+                                {% elif member.status == "active" %}
+
+                                    {% if is_owner or member.role.name != "Administrator" %}
+
+                                        <form method="POST"
+                                              action="{% url 'project_member_role_change' project.id member.id %}">
+
+                                            {% csrf_token %}
+
+                                            <select name="role_id" required>
+                                                {% for role in roles %}
+                                                    {% if is_owner or role.name != "Administrator" %}
+                                                        <option value="{{ role.id }}"
+                                                            {% if role.id == member.role_id %}selected{% endif %}>
+                                                            {{ role.name }}
+                                                        </option>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </select>
+
+                                            <button type="submit">
+                                                Save Role
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        Owner approval required
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    Not available
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if member.user_id == project.owner_id %}
+
+                                    Owner protected
+
+                                {% elif member.role.name == "Administrator" and not is_owner %}
+
+                                    Owner approval required
+
+                                {% elif member.status == "active" %}
+
+                                    <form method="POST"
+                                          action="{% url 'project_member_status_change' project.id member.id 'suspend' %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit">
+                                            Suspend
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{% url 'project_member_remove' project.id member.id %}"
+                                          onsubmit="return confirm('Are you sure you want to remove this member from the project?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit">
+                                            Remove Member
+                                        </button>
+
+                                    </form>
+
+                                {% elif member.status == "suspended" %}
+
+                                    <form method="POST"
+                                          action="{% url 'project_member_status_change' project.id member.id 'reinstate' %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit">
+                                            Reinstate
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{% url 'project_member_remove' project.id member.id %}"
+                                          onsubmit="return confirm('Are you sure you want to remove this member from the project?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit">
+                                            Remove Member
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    No actions available
+
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <p>No membership records were found.</p>
+
+    {% endif %}
+
+</div>
+
+<div class="form-actions">
+    <a href="{% url 'project_detail' project.id %}"
+       class="btn btn-secondary">
+        Back to Project
+    </a>
+</div>
+
+{% endblock %}

@@ -1,3 +1,6 @@
+import uuid
+from datetime import timedelta
+from django.utils import timezone
 from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
@@ -32,6 +35,11 @@ class Project(models.Model):
         max_length=20,
         choices=DeletionPolicy.choices,
         default=DeletionPolicy.OWNER_ONLY
+    )
+
+    allow_admin_invite_admins = models.BooleanField(
+    default=False,
+    verbose_name="Allow administrators to invite administrators"
     )
 
     status = models.CharField(
@@ -133,3 +141,237 @@ class ProjectMembership(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.project.name} ({self.role.name})"
+
+
+def invitation_expiry():
+    return timezone.now() + timedelta(days=7)
+
+
+class ProjectInvitation(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+        REVOKED = "revoked", "Revoked"
+        EXPIRED = "expired", "Expired"
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="invitations"
+    )
+
+    invited_email = models.EmailField()
+
+    invited_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="project_invitations"
+    )
+
+    role = models.ForeignKey(
+        ProjectRole,
+        on_delete=models.PROTECT,
+        related_name="invitations"
+    )
+
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="sent_project_invitations"
+    )
+
+    token = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    expires_at = models.DateTimeField(
+        default=invitation_expiry
+    )
+
+    accepted_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"{self.invited_email} - {self.project.name}"
+
+
+class OwnershipTransfer(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="ownership_transfers",
+    )
+
+    proposed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="proposed_ownership_transfers",
+    )
+
+    proposed_owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="received_ownership_transfers",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return (
+            f"Ownership transfer for {self.project.name}: "
+            f"{self.proposed_owner.username} ({self.status})"
+        )
+
+
+class OwnershipTransferVote(models.Model):
+
+    class Choice(models.TextChoices):
+        APPROVE = "approve", "Approve"
+        REJECT = "reject", "Reject"
+
+    transfer = models.ForeignKey(
+        OwnershipTransfer,
+        on_delete=models.CASCADE,
+        related_name="votes",
+    )
+
+    voter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="ownership_transfer_votes",
+    )
+
+    choice = models.CharField(
+        max_length=10,
+        choices=Choice.choices,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["transfer", "voter"],
+                name="unique_ownership_transfer_vote",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.voter.username}: {self.choice} "
+            f"({self.transfer.project.name})"
+        )
+
+
+
+class OwnershipTransferEligibleVoter(models.Model):
+
+    transfer = models.ForeignKey(
+        OwnershipTransfer,
+        on_delete=models.CASCADE,
+        related_name="eligible_voters",
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="eligible_ownership_transfers",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["transfer", "user"],
+                name="unique_ownership_transfer_eligible_voter",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.user.username} eligible to vote "
+            f"on {self.transfer.project.name}"
+        )
+
+
+class ProjectActivity(models.Model):
+    class Action(models.TextChoices):
+        PROJECT_CREATED = "project_created", "Project created"
+        MEMBER_JOINED = "member_joined", "Member joined"
+        MEMBER_LEFT = "member_left", "Member left"
+        MEMBER_REMOVED = "member_removed", "Member removed"
+        INVITATION_SENT = "invitation_sent", "Invitation sent"
+        INVITATION_ACCEPTED = "invitation_accepted", "Invitation accepted"
+        ROLE_CHANGED = "role_changed", "Member role changed"
+        OWNERSHIP_TRANSFERRED = "ownership_transferred", "Ownership transferred"
+        OWNERSHIP_PROPOSED = "ownership_proposed", "Ownership transfer proposed"
+        OWNERSHIP_APPROVED = "ownership_approved", "Ownership transfer approved"
+        OWNERSHIP_REJECTED = "ownership_rejected", "Ownership transfer rejected"
+        OWNERSHIP_CANCELLED = "ownership_cancelled", "Ownership transfer cancelled"
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="activities",
+    )
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="project_activities",
+    )
+
+    action = models.CharField(
+        max_length=40,
+        choices=Action.choices,
+    )
+
+    description = models.CharField(max_length=255)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Project Activity"
+        verbose_name_plural = "Project Activities"
+
+    def __str__(self):
+        return f"{self.project.name}: {self.get_action_display()}"

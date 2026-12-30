@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>{{ project.name }}</h1>
+    <p>{{ project.description|default:"No description provided." }}</p>
+</div>
+
+<div class="project-card">
+
+    <h2>Project Information</h2>
+
+    <p>
+        <strong>Owner:</strong>
+        {{ project.owner.username }}
+    </p>
+
+    <p>
+        <strong>Your Role:</strong>
+        {{ membership.role.name }}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        {{ project.get_status_display }}
+    </p>
+
+    <p>
+        <strong>Created:</strong>
+        {{ project.created_at|date:"F j, Y" }}
+    </p>
+
+    {% if is_owner or is_administrator %}
+        <a
+            href="{% url 'project_edit' project.id %}"
+            class="btn btn-primary"
+        >
+            Edit Project
+        </a>
+    {% endif %}
+
+</div>
+
+
+{% if is_owner or is_administrator %}
+
+<div class="project-card">
+
+    <h2>Membership Management</h2>
+
+    <p>
+        Invite new people to collaborate on this project.
+    </p>
+
+    <a
+        href="{% url 'project_invite' project.id %}"
+        class="btn btn-primary"
+    >
+        Invite Member
+    </a>
+
+    <a href="{% url 'project_memberships' project.id %}" class="btn btn-primary">
+    Manage Members
+    </a>
+
+    <a
+        href="{% url 'project_invitations' project.id %}"
+        class="btn btn-primary"
+    >
+        View Invitations
+
+    </a>
+
+    <a href="{% url 'project_activity' project.id %}"
+   class="btn btn-outline-warning">
+    <i class="bi bi-clock-history"></i>
+    Activity Log
+    </a>
+
+    <a href="{% url 'project_ownership_transfers' project.id %}" class="btn btn-outline-primary">
+        Ownership Transfers
+    </a>
+
+</div>
+
+{% endif %}
+
+
+<div class="project-card">
+    <h2>Project Members</h2>
+
+    {% for member in members %}
+        <div class="member-row">
+            <div>
+                <strong>{{ member.user.username }}</strong>
+
+                {% if member.user_id == project.owner_id %}
+                    <span class="project-owner-label">
+                        Owner
+                    </span>
+                {% else %}
+                    <span>{{ member.role.name }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+    {% empty %}
+        <p>No active members found.</p>
+    {% endfor %}
+
+</div>
+
+{% if not is_owner %}
+    <div class="content-card">
+        <h2>Leave Project</h2>
+        <p>
+            Leaving this project will remove your access.
+            Your account and membership history will be preserved.
+        </p>
+
+        <form method="POST"
+              action="{% url 'project_leave' project.id %}"
+              onsubmit="return confirm('Are you sure you want to leave this project?');">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Leave Project
+            </button>
+        </form>
+    </div>
+{% endif %}
+
+<a href="{% url 'project_dashboard' %}" class="back-link">
+    Back to My Projects
+</a>
+
+{% endblock %}

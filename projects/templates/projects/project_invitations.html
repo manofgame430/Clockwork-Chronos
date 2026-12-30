@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Project Invitations | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<h1>Invitation History</h1>
+
+<p>All invitations for {{ project.name }}.</p>
+
+{% for invitation in invitations %}
+
+    <div class="invitation-card">
+
+        <h3>{{ invitation.invited_email }}</h3>
+
+        <p>
+            Invited as: {{ invitation.role.name }}
+        </p>
+
+        <p>
+            Invited by: {{ invitation.invited_by.username }}
+        </p>
+
+        <p>
+            Created: {{ invitation.created_at|date:"F j, Y H:i" }}
+        </p>
+
+        <p>
+            Expires: {{ invitation.expires_at|date:"F j, Y H:i" }}
+        </p>
+
+        <p>
+            Status: {{ invitation.get_status_display }}
+        </p>
+
+        {% if invitation.status == "pending" or invitation.status == "expired" %}
+
+            <form method="POST"
+                action="{% url 'project_invitation_resend' project.id invitation.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    Resend Invitation
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        {% if invitation.status == "pending" %}
+
+            <form method="POST"
+                action="{% url 'project_invitation_revoke' project.id invitation.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    Revoke Invitation
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+{% empty %}
+
+    <p>No invitations have been created for this project yet.</p>
+
+{% endfor %}
+
+<hr>
+
+<p>
+    <a href="{% url 'project_invite' project.id %}">
+        Invite Another Member
+    </a>
+</p>
+
+<p>
+    <a href="{% url 'project_detail' project.id %}">
+        Return to Project
+    </a>
+</p>
+
+{% endblock %}

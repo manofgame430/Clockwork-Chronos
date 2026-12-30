@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -123,10 +123,20 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": "smtp.ethereal.email",
+            "port": 587,
+            "username": os.environ.get("ETHEREAL_USERNAME"),
+            "password": os.environ.get("ETHEREAL_PASSWORD"),
+            "use_tls": True,
+            "timeout": 10,
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = "Clockwork Chronos <noreply@example.com>"
 
 
 AUTH_USER_MODEL = "app.User"
@@ -134,3 +144,6 @@ AUTH_USER_MODEL = "app.User"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
+
+#Need to configure an actual Email provider if going public
+DEFAULT_FROM_EMAIL = "Clockwork Chronos <noreply@clockworkchronos.local>"

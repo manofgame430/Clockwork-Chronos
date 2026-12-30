@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ project.name }} | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+    <div class="auth-card">
+
+        <h1>Edit Project</h1>
+
+        <p class="auth-subtitle">
+            Update the information for {{ project.name }}.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                Save Changes
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            <a href="{% url 'project_detail' project.id %}">
+                Cancel and return to project
+            </a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
