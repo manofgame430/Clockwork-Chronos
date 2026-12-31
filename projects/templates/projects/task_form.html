@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Task | Clockwork Chronos{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>{% if task.pk %}Edit Task{% else %}New Task{% endif %}</h1>
+    <p>{{ project.name }}</p>
+</div>
+
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save task</button>
+            <a href="{% url 'project_dashboard' %}" class="text-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

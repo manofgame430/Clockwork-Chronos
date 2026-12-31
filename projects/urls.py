@@ -23,4 +23,8 @@ urlpatterns = [
     path("<int:project_id>/ownership-transfers/<int:transfer_id>/vote/", views.project_ownership_transfer_vote_view, name="project_ownership_transfer_vote",),
     path("<int:project_id>/ownership-transfers/<int:transfer_id>/cancel/", views.project_ownership_transfer_cancel_view, name="project_ownership_transfer_cancel",),
     path("projects/<int:project_id>/activity/", views.project_activity_view, name="project_activity",),
+    path("projects/<int:project_id>/tasks/new/", views.task_form_view, name="task_create"),
+    path("projects/<int:project_id>/tasks/<int:task_id>/edit/", views.task_form_view, name="task_edit"),
+    path("projects/<int:project_id>/tasks/<int:task_id>/status/", views.task_status_view, name="task_status"),
+    path("projects/<int:project_id>/tasks/<int:task_id>/delete/", views.task_delete_view, name="task_delete"),
 ]

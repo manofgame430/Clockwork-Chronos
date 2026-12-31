@@ -595,3 +595,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-
     .hero { grid-template-columns: 1fr; }
     .clock { justify-self: start; }
 }
+/* 19. TASKS */
+.task-menu { margin-top: 16px; }
+.task-menu summary { cursor: pointer; padding: 10px 12px; font-weight: 600; color: var(--navy); background: var(--cream-dark); border-radius: 6px; }
+.task-menu .btn { margin-top: 10px; }
+.task-person { margin: 8px 0 0 14px; }
+.task { margin: 8px 0; padding: 12px 14px; background: var(--white); border-left: 3px solid var(--gold); }
+.task p { margin: 4px 0; }
+.task small { display: block; color: #6d7378; }
+.priority { margin-left: 8px; padding: 2px 8px; font-size: 11px; background: var(--cream-dark); border-radius: 10px; }
+.priority-high { background: #f5e6e4; color: #873e3e; }
+.task-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.chip { padding: 5px 12px; font: inherit; font-size: 12px; background: transparent; border: 1px solid #bfb69e; border-radius: 4px; cursor: pointer; }
+.chip:disabled { background: var(--navy); color: var(--gold-light); cursor: default; }
+.chip-danger { color: #a83232; }
+#id_assignees label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
