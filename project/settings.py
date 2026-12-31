@@ -65,6 +65,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'calendar_app.context_processors.calendar_notification_context',
+                "projects.context_processors.sidebar_projects",
             ],
         },
     },

@@ -4,45 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>{% block title %}Clockwork Chronos{% endblock %}</title>
-
-    <meta name="description"
-          content="Clockwork Chronos - Project, workforce and contract management.">
-
+    <meta name="description" content="Clockwork Chronos - Project, workforce and contract management.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
-
+    <script src="{% static 'app/js/sidebar.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
-
+ 
 <body>
-
-    <!-- HEADER -->
-
+ 
+    <!-- TOP BAR -->
     <header class="site-header">
-
         <nav class="navbar">
-
             <a href="{% url 'home' %}" class="brand">
-
                 <div class="brand-symbol">⚙</div>
-
                 <div>
-                    <div class="brand-name">
-                        CLOCKWORK CHRONOS
-                    </div>
-
-                    <div class="brand-subtitle">
-                        Precision in Progress
-                    </div>
+                    <div class="brand-name">CLOCKWORK CHRONOS</div>
+                    <div class="brand-subtitle">Precision in Progress</div>
                 </div>
-
             </a>
 
             <div class="nav-links">
@@ -143,84 +125,69 @@
             </div>
 
             <div class="nav-account">
-
                 {% if user.is_authenticated %}
-
-                    <span class="nav-user">
-                        {{ user.username }}
-                    </span>
-
-                    <form method="POST"
-                          action="{% url 'logout' %}"
-                          class="logout-form">
-
+                    <span class="nav-user">{{ user.username }}</span>
+                    <form method="post" action="{% url 'logout' %}" class="logout-form">
                         {% csrf_token %}
-
-                        <button type="submit" class="btn btn-outline">
-                            Log Out
-                        </button>
-
+                        <button type="submit" class="btn btn-outline">Log Out</button>
                     </form>
-
                 {% else %}
-
-                    <a href="{% url 'register' %}"
-                       class="btn btn-gold">
-                        Get Started
-                    </a>
-
+                    <a href="{% url 'login' %}" class="btn btn-outline">Log In</a>
+                    <a href="{% url 'register' %}" class="btn btn-gold">Get Started</a>
                 {% endif %}
-
             </div>
-
         </nav>
-
     </header>
-
-
-    <!-- MAIN CONTENT -->
-
-    <main>
-
-        {% if messages %}
-
-            <div class="messages">
-
-                {% for message in messages %}
-
-                    <div class="message {{ message.tags }}">
-                        {{ message }}
-                    </div>
-
-                {% endfor %}
-
-            </div>
-
+ 
+    <div class="app-shell">
+ 
+        {% if user.is_authenticated %}
+            <!-- LEFT SIDEBAR -->
+            <aside class="sidebar">
+                <div class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0" title="Drag to resize, double-click to reset"></div>
+                <div class="sidebar-inner">
+                    {% with page=request.resolver_match.url_name %}
+                    <nav>
+                        <a href="{% url 'home' %}" class="side-link {% if page == 'home' %}active{% endif %}"><span class="side-icon" aria-hidden="true">◷</span>Dashboard</a>
+                        <a href="{% url 'project_dashboard' %}" class="side-link {% if page == 'project_dashboard' %}active{% endif %}"><span class="side-icon" aria-hidden="true">▤</span>View Projects</a>
+                        <a href="{% url 'project_create' %}" class="side-link {% if page == 'project_create' %}active{% endif %}"><span class="side-icon" aria-hidden="true">＋</span>Create Project</a>
+                        <a href="{% url 'profile' %}" class="side-link {% if page == 'profile' %}active{% endif %}"><span class="side-icon" aria-hidden="true">◉</span>My Profile</a>
+                    </nav>
+ 
+                    {% if sidebar_memberships %}
+                        <details class="side-section" open>
+                            <summary>Your projects</summary>
+                            {% for item in sidebar_memberships %}
+                                <a href="{% url 'project_detail' item.project.id %}" class="side-link {% if request.resolver_match.kwargs.project_id == item.project.id %}active{% endif %}"><span class="side-icon" aria-hidden="true">#</span>{{ item.project.name }}</a>
+                            {% endfor %}
+                        </details>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </aside>
         {% endif %}
-
-        {% block content %}
-        {% endblock %}
-
-    </main>
-
-
-    <!-- FOOTER -->
-
+ 
+        <main>
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+ 
+            {% block content %}
+            {% endblock %}
+        </main>
+ 
+    </div>
+ 
     <footer class="site-footer">
-
-        <div class="footer-brand">
-            CLOCKWORK CHRONOS
-        </div>
-
-        <p>
-            Precision in Progress.
-            &copy; {% now "Y" %} Clockwork Chronos.
-            All rights reserved.
-        </p>
-
+        <div class="footer-brand">CLOCKWORK CHRONOS</div>
+        <p>Precision in Progress. &copy; {% now "Y" %} Clockwork Chronos. All rights reserved.</p>
     </footer>
-
+ 
     {% block extra_scripts %}{% endblock %}
-
 </body>
 </html>
+ 
