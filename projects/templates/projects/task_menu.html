@@ -1,0 +1,41 @@
+<details class="task-menu">
+    <summary>Tasks</summary>
+
+    {% if role == "Administrator" or project.owner_id == user.id %}
+        <a href="{% url 'task_create' project.id %}" class="btn btn-primary">Add task</a>
+    {% endif %}
+
+    {% for person, tasks in project.task_groups %}
+        <details class="task-person">
+            <summary>{{ person.username }} ({{ tasks|length }})</summary>
+
+            {% for task in tasks %}
+                <div class="task">
+                    <strong>{{ task.title }}</strong>
+                    <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    {% if task.description %}<p>{{ task.description|linebreaksbr }}</p>{% endif %}
+                    <small>{{ task.get_status_display }}{% if task.due_date %} &middot; Due {{ task.due_date|date:"M j, Y" }}{% endif %}</small>
+
+                    {% if person == user or role == "Administrator" or project.owner_id == user.id %}
+                        <form method="post" action="{% url 'task_status' project.id task.id %}" class="task-actions">
+                            {% csrf_token %}
+                            <button name="status" value="todo" class="chip" {% if task.status == "todo" %}disabled{% endif %}>To Do</button>
+                            <button name="status" value="in_progress" class="chip" {% if task.status == "in_progress" %}disabled{% endif %}>In Progress</button>
+                            <button name="status" value="done" class="chip" {% if task.status == "done" %}disabled{% endif %}>Done</button>
+                        </form>
+                    {% endif %}
+
+                    {% if role == "Administrator" or project.owner_id == user.id %}
+                        <form method="post" action="{% url 'task_delete' project.id task.id %}" class="task-actions" onsubmit="return confirm('Delete this task?')">
+                            {% csrf_token %}
+                            <a href="{% url 'task_edit' project.id task.id %}" class="chip">Edit</a>
+                            <button class="chip chip-danger">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </details>
+    {% empty %}
+        <p>No tasks yet.</p>
+    {% endfor %}
+</details>

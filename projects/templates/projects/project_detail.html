@@ -137,5 +137,6 @@
 <a href="{% url 'project_dashboard' %}" class="back-link">
     Back to My Projects
 </a>
+{% include "projects/task_menu.html" with role=membership.role.name %}
 
 {% endblock %}

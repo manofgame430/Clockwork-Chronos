@@ -1328,3 +1328,73 @@ def project_ownership_transfer_cancel_view(
         "project_ownership_transfers",
         project_id=project.id,
     )
+
+def get_task_access(request, project_id):
+    membership = get_object_or_404(
+        ProjectMembership.objects.select_related("project", "role"),
+        project_id=project_id,
+        user=request.user,
+        status=ProjectMembership.Status.ACTIVE,
+        project__status=Project.Status.ACTIVE,
+    )
+    project = membership.project
+    can_manage = (
+        project.owner_id == request.user.id
+        or membership.role.name == "Administrator"
+    )
+    return project, can_manage
+
+
+@login_required
+def task_form_view(request, project_id, task_id=None):
+    project, can_manage = get_task_access(request, project_id)
+
+    if not can_manage:
+        messages.error(request, "Only the owner or an administrator can manage tasks.")
+        return redirect("project_dashboard")
+
+    if task_id:
+        task = get_object_or_404(Task, pk=task_id, project=project)
+    else:
+        task = Task(project=project, created_by=request.user)
+
+    form = TaskForm(request.POST or None, instance=task, project=project)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Task saved.")
+        return redirect("project_dashboard")
+
+    return render(request, "projects/task_form.html",
+                  {"form": form, "project": project, "task": task})
+
+
+@login_required
+@require_POST
+def task_status_view(request, project_id, task_id):
+    project, can_manage = get_task_access(request, project_id)
+    task = get_object_or_404(Task, pk=task_id, project=project)
+    status = request.POST.get("status")
+
+    if not (can_manage or task.assignees.filter(pk=request.user.pk).exists()):
+        messages.error(request, "Only people assigned to this task can update it.")
+    elif status in Task.Status.values:
+        task.status = status
+        task.save(update_fields=["status"])
+        messages.success(request, "Task updated.")
+
+    return redirect(request.META.get("HTTP_REFERER") or "project_dashboard")
+
+
+@login_required
+@require_POST
+def task_delete_view(request, project_id, task_id):
+    project, can_manage = get_task_access(request, project_id)
+
+    if can_manage:
+        get_object_or_404(Task, pk=task_id, project=project).delete()
+        messages.success(request, "Task deleted.")
+    else:
+        messages.error(request, "Only the owner or an administrator can delete tasks.")
+
+    return redirect(request.META.get("HTTP_REFERER") or "project_dashboard")

@@ -111,3 +111,22 @@ class OwnershipTransferForm(forms.Form):
             self.fields["new_owner"].queryset = User.objects.filter(
                 pk__in=active_member_ids
             ).order_by("username")
+
+class TaskForm(forms.ModelForm):
+
+    class Meta:
+        model = Task
+        fields = ["title", "description", "assignees", "priority", "due_date", "status"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "assignees": forms.CheckboxSelectMultiple,
+            "due_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def __init__(self, *args, project, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["assignees"].queryset = User.objects.filter(
+            project_memberships__project=project,
+            project_memberships__status=ProjectMembership.Status.ACTIVE,
+        ).order_by("username")
+

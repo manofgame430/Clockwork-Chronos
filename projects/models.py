@@ -57,6 +57,13 @@ class Project(models.Model):
     def __str__(self):
         return self.name
 
+    def task_groups(self):
+        groups = {}
+        for task in self.tasks.prefetch_related("assignees"):
+            for person in task.assignees.all():
+                groups.setdefault(person, []).append(task)
+        return sorted(groups.items(), key=lambda item: item[0].username)
+
 
 class ProjectRole(models.Model):
 
@@ -375,3 +382,32 @@ class ProjectActivity(models.Model):
 
     def __str__(self):
         return f"{self.project.name}: {self.get_action_display()}"
+
+class Task(models.Model):
+
+    class Priority(models.TextChoices):
+        LOW = "low", "Low"
+        MEDIUM = "medium", "Medium"
+        HIGH = "high", "High"
+
+    class Status(models.TextChoices):
+        TODO = "todo", "To Do"
+        IN_PROGRESS = "in_progress", "In Progress"
+        DONE = "done", "Done"
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
+    title = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="assigned_tasks")
+    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.MEDIUM)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.TODO)
+    due_date = models.DateField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   related_name="created_tasks")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["due_date", "created_at"]
+
+    def __str__(self):
+        return self.title
