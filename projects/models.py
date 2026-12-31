@@ -214,6 +214,11 @@ class ProjectInvitation(models.Model):
         blank=True
     )
 
+    declined_reason = models.TextField(
+    blank=True,
+    help_text="Optional explanation provided when declining an invitation.",
+    )
+
     class Meta:
         ordering = ["-created_at"]
 

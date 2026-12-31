@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Notifications | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Notifications</h1>
+    <p>
+        You have {{ unread_count }} unread notification{{ unread_count|pluralize }}.
+    </p>
+</section>
+
+<div class="form-card">
+
+    {% if unread_count %}
+        <form method="POST"
+              action="{% url 'calendar_notifications_read_all' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-outline">
+                Mark All as Read
+            </button>
+        </form>
+    {% endif %}
+
+    <div class="notification-list">
+
+        {% for notification in notifications %}
+
+            <div class="notification-item
+                {% if not notification.is_read %}notification-unread{% endif %}">
+
+                <div>
+                    <strong>{{ notification.event_title }}</strong>
+
+                    <p>{{ notification.message }}</p>
+
+                    {% if notification.notification_type == "project_declined" and notification.project_invitation.declined_reason %}
+                        <div class="notification-reason">
+                            <strong>Reason provided:</strong>
+                            <p>{{ notification.project_invitation.declined_reason }}</p>
+                        </div>
+                    {% endif %}
+
+                    <small>
+                        {{ notification.created_at|date:"F j, Y, g:i A" }}
+                    </small>
+
+                    {% if notification.actor %}
+                        <small>
+                            Sent by {{ notification.actor.username }}
+                        </small>
+                    {% endif %}
+                </div>
+
+                
+                <div class="notification-actions">
+
+                    {% if notification.project_invitation and notification.notification_type == "project_invited" and notification.project_invitation.status == "pending" %}
+
+                        <form method="POST"
+                            action="{% url 'calendar_notification_read' notification.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-gold">
+                                Open Invitation
+                            </button>
+                        </form>
+
+                    {% elif notification.event %}
+
+                        <form method="POST"
+                            action="{% url 'calendar_notification_read' notification.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-gold">
+                                View Event
+                            </button>
+                        </form>
+
+                    {% elif not notification.is_read %}
+
+                        <form method="POST"
+                            action="{% url 'calendar_notification_read' notification.id %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-outline">
+                                Mark as Read
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+        {% empty %}
+
+            <p>You don't have any notifications yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

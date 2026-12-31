@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Accept Project Invitation | Clockwork Chronos{% endblock %}
+{% block title %}Project Invitation | Clockwork Chronos{% endblock %}
 
 {% block content %}
+
 <div class="page-container">
     <div class="form-card">
+
         <h1>Project Invitation</h1>
 
         <p>
@@ -13,33 +15,87 @@
         </p>
 
         <p>
-            Invited email: {{ invitation.invited_email }}
+            <strong>Invited email:</strong>
+            {{ invitation.invited_email }}
         </p>
 
         <p>
-            Project role: {{ invitation.role.name }}
+            <strong>Project role:</strong>
+            {{ invitation.role.name }}
         </p>
 
         <p>
-            Invited by: {{ invitation.invited_by.username }}
+            <strong>Invited by:</strong>
+            {{ invitation.invited_by.username }}
         </p>
 
-        <form method="POST">
+        <hr>
+
+        <h2>Accept Invitation</h2>
+
+        <p>
+            Accepting will add you as a member of this project.
+        </p>
+
+        <form method="POST"
+              action="{% url 'project_invitation_accept' invitation.token %}">
+
             {% csrf_token %}
+
             <button type="submit" class="btn btn-primary">
                 Accept Invitation
             </button>
+
         </form>
 
-        <form
-            method="POST"
-            action="{% url 'project_invitation_decline' invitation.token %}"
-        >
+        <hr>
+
+        <h2>Decline Invitation</h2>
+
+        <p>
+            If you do not wish to join this project,
+            you can decline the invitation below.
+        </p>
+
+        <form method="POST"
+              action="{% url 'project_invitation_decline' invitation.token %}">
+
             {% csrf_token %}
+
+            {% if decline_form %}
+                {{ decline_form.non_field_errors }}
+
+                <div class="form-group">
+                    {{ decline_form.reason.label_tag }}
+                    {{ decline_form.reason }}
+
+                    {% for error in decline_form.reason.errors %}
+                        <p class="error-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="form-group">
+                    <label for="id_reason">
+                        Reason for declining (optional)
+                    </label>
+
+                    <textarea
+                        name="reason"
+                        id="id_reason"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Let the project owner know why you're declining..."
+                    ></textarea>
+                </div>
+            {% endif %}
+
             <button type="submit" class="btn btn-secondary">
                 Decline Invitation
             </button>
+
         </form>
+
     </div>
 </div>
+
 {% endblock %}

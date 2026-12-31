@@ -5,10 +5,14 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from calendar_app.notifications import notify_project_invitation_sent
 from django.utils import timezone
+from calendar_app.models import CalendarNotification
 from .forms import *
 from .models import *
 from .services import *
+
+
 
 def get_ownership_transfer_page_context(
     project,
@@ -264,6 +268,10 @@ def project_invite_view(request, project_id):
                     identifier=form.cleaned_data["identifier"],
                     role=form.cleaned_data["role"],
                     request=request,
+                )
+
+                notify_project_invitation_sent(
+                    invitation=invitation
                 )
 
                 log_project_activity(
@@ -593,6 +601,15 @@ def project_invitation_accept_view(request, token):
             invitation.accepted_at = timezone.now()
             invitation.save(update_fields=["status", "accepted_at"])
 
+            CalendarNotification.objects.filter(
+                project_invitation=invitation,
+                recipient=request.user,
+                notification_type=(
+                    CalendarNotification.NotificationType.PROJECT_INVITED
+                ),
+                is_read=False,
+            ).update(is_read=True)
+
             log_project_activity(
                 project=invitation.project,
                 actor=request.user,
@@ -601,6 +618,16 @@ def project_invitation_accept_view(request, token):
                     f"{request.user.username} joined the project "
                     f"through an invitation."
                 ),
+            )
+
+            from calendar_app.notifications import (
+                notify_project_invitation_accepted,
+            )
+
+            notify_project_invitation_accepted(
+                project=invitation.project,
+                actor=request.user,
+                inviter=invitation.invited_by,
             )
 
         messages.success(request, "You have joined the project!")
@@ -616,32 +643,36 @@ def project_invitation_accept_view(request, token):
     )
 
 
-@login_required
-def project_invitation_decline_view(request, token):
-    from django.shortcuts import get_object_or_404
-    from django.contrib import messages
-    from django.views.decorators.http import require_POST
-    from django.utils import timezone
-    from .models import ProjectInvitation
 
-    if request.method != "POST":
-        return redirect(
-            "project_invitation_accept",
-            token=token
-        )
+@login_required
+@require_POST
+def project_invitation_decline_view(request, token):
+    from django.db import transaction
+    from django.utils import timezone
+
+    from .models import ProjectInvitation
+    from .forms import ProjectInvitationDeclineForm
+
+    from calendar_app.notifications import (
+        notify_project_invitation_declined,
+    )
 
     invitation = get_object_or_404(
         ProjectInvitation,
-        token=token
+        token=token,
     )
 
     if invitation.status != ProjectInvitation.Status.PENDING:
-        messages.error(request, "This invitation is no longer pending.")
+        messages.error(
+            request,
+            "This invitation is no longer pending.",
+        )
         return redirect("project_dashboard")
 
     if invitation.is_expired():
         invitation.status = ProjectInvitation.Status.EXPIRED
         invitation.save(update_fields=["status"])
+
         messages.error(request, "This invitation has expired.")
         return redirect("project_dashboard")
 
@@ -649,17 +680,79 @@ def project_invitation_decline_view(request, token):
         invitation.invited_user_id
         and invitation.invited_user_id != request.user.id
     ):
-        messages.error(request, "This invitation belongs to another user.")
+        messages.error(
+            request,
+            "This invitation belongs to another user.",
+        )
         return redirect("project_dashboard")
 
     if invitation.invited_email.lower() != request.user.email.lower():
-        messages.error(request, "This invitation belongs to another email address.")
+        messages.error(
+            request,
+            "This invitation belongs to another email address.",
+        )
         return redirect("project_dashboard")
 
-    invitation.status = ProjectInvitation.Status.DECLINED
-    invitation.save(update_fields=["status"])
+    form = ProjectInvitationDeclineForm(request.POST)
 
-    messages.success(request, "You declined the project invitation.")
+    if not form.is_valid():
+        return render(
+            request,
+            "projects/project_invitation_accept.html",
+            {
+                "invitation": invitation,
+                "decline_form": form,
+            },
+        )
+
+    reason = form.cleaned_data["reason"].strip()
+
+    with transaction.atomic():
+        invitation = ProjectInvitation.objects.select_for_update().get(
+            pk=invitation.pk,
+        )
+
+        if invitation.status != ProjectInvitation.Status.PENDING:
+            messages.error(
+                request,
+                "This invitation is no longer pending.",
+            )
+            return redirect("project_dashboard")
+
+        if invitation.is_expired():
+            invitation.status = ProjectInvitation.Status.EXPIRED
+            invitation.save(update_fields=["status"])
+
+            messages.error(request, "This invitation has expired.")
+            return redirect("project_dashboard")
+
+        invitation.status = ProjectInvitation.Status.DECLINED
+        invitation.declined_reason = reason
+
+        invitation.save(
+            update_fields=["status", "declined_reason"],
+        )
+
+        CalendarNotification.objects.filter(
+            project_invitation=invitation,
+            recipient=request.user,
+            notification_type=(
+                CalendarNotification.NotificationType.PROJECT_INVITED
+            ),
+            is_read=False,
+        ).update(is_read=True)
+
+        notify_project_invitation_declined(
+            invitation=invitation,
+            actor=request.user,
+            reason=reason,
+        )
+
+    messages.success(
+        request,
+        "You declined the project invitation.",
+    )
+
     return redirect("project_dashboard")
 
 

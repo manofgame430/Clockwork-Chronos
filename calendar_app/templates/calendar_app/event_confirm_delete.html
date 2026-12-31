@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Event | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Delete Calendar Event</h1>
+    <p>Confirm that you want to remove this event.</p>
+</section>
+
+<div class="form-card">
+
+    <h2>{{ event.title }}</h2>
+
+    <p>
+        {{ event.start|date:"F j, Y, g:i A" }}
+        –
+        {{ event.end|date:"F j, Y, g:i A" }}
+    </p>
+
+    <p>Are you sure you want to delete this event?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-danger">
+                Delete Event
+            </button>
+
+            <a href="{% url 'calendar_event_detail' event.id %}"
+               class="btn btn-outline">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

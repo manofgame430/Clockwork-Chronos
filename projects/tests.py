@@ -1,11 +1,13 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.test import override_settings
 from django.urls import reverse
 
 from .models import (
     ProjectMembership,
     ProjectRole,
+    ProjectInvitation,
     OwnershipTransfer,
     OwnershipTransferVote,
     OwnershipTransferEligibleVoter,
@@ -131,6 +133,37 @@ class OwnershipTransferTests(TestCase):
             transfer.status,
             OwnershipTransfer.Status.APPROVED,
         )
+
+    @override_settings(
+        MAILERS={
+            "default": {
+                "BACKEND": "django.core.mail.backends.locmem.EmailBackend",
+                "OPTIONS": {},
+            },
+        }
+    )
+    def test_new_owner_can_invite_members_after_transfer(self):
+        create_direct_ownership_transfer(
+            project=self.project,
+            current_owner=self.owner,
+            new_owner=self.developer,
+        )
+        self.client.force_login(self.developer)
+
+        response = self.client.post(
+            reverse("project_invite", args=[self.project.id]),
+            {
+                "identifier": "invitee@example.com",
+                "role": self.developer_role.id,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        invitation = ProjectInvitation.objects.get(
+            project=self.project,
+            invited_email="invitee@example.com",
+        )
+        self.assertEqual(invitation.invited_by, self.developer)
 
     def test_proposal_records_all_eligible_administrators(self):
         transfer = create_ownership_transfer_proposal(

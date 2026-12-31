@@ -51,11 +51,87 @@
 
                     <a href="{% url 'home' %}">Dashboard</a>
 
+                    <a href="{% url 'calendar' %}">My Calendar</a>
+
                     <a href="{% url 'project_dashboard' %}">My Projects</a>
 
                     <a href="{% url 'profile' %}">My Profile</a>
 
                     <a href="{% url 'project_create' %}">Create Project</a>
+
+                    <details class="notification-menu">
+
+                        <summary>
+                            Notifications
+
+                            {% if calendar_unread_notification_count %}
+                                <span class="notification-badge">
+                                    {{ calendar_unread_notification_count }}
+                                </span>
+                            {% endif %}
+                        </summary>
+
+                        <div class="notification-dropdown">
+
+                            <div class="notification-dropdown-heading">
+                                <strong>Recent Notifications</strong>
+
+                                <a href="{% url 'calendar_notifications' %}">
+                                    View All
+                                </a>
+                            </div>
+
+                            {% for notification in calendar_recent_notifications %}
+
+                                <div class="notification-dropdown-item
+                                    {% if not notification.is_read %}notification-unread{% endif %}">
+
+                                    <div>
+                                        <strong>{{ notification.event_title }}</strong>
+                                        <p>{{ notification.message }}</p>
+                                        <small>
+                                            {{ notification.created_at|date:"M j, g:i A" }}
+                                        </small>
+                                    </div>
+
+
+                                    <form method="POST"
+                                        action="{% url 'calendar_notification_read' notification.id %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="notification-open-btn">
+
+                                            {% if notification.project_invitation and notification.notification_type == "project_invited" and notification.project_invitation.status == "pending" %}
+                                                Open Invitation
+
+                                            {% elif notification.event %}
+                                                Open Event
+
+                                            {% else %}
+                                                Mark as Read
+
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+
+                                </div>
+
+                            {% empty %}
+
+                                <p class="notification-empty">
+                                    You're all caught up!
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </details>
+
                 {% else %}
 
                     <a href="{% url 'login' %}">Login</a>

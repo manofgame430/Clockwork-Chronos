@@ -130,3 +130,15 @@ class TaskForm(forms.ModelForm):
             project_memberships__status=ProjectMembership.Status.ACTIVE,
         ).order_by("username")
 
+class ProjectInvitationDeclineForm(forms.Form):
+    reason = forms.CharField(
+        label="Reason for declining (optional)",
+        required=False,
+        max_length=1000,
+        widget=forms.Textarea(attrs={
+            "rows": 4,
+            "placeholder": (
+                "Let the project owner know why you're declining..."
+            ),
+        }),
+    )

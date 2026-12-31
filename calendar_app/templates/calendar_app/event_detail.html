@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if event %}Edit Event{% else %}New Event{% endif %}
+    | Clockwork Chronos
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>
+        {% if event %}
+            Edit Event
+        {% else %}
+            Create Calendar Event
+        {% endif %}
+    </h1>
+
+    <p>Manage your scheduled commitments.</p>
+</section>
+
+<div class="form-card">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-gold">
+                Save Event
+            </button>
+
+            <a href="{% url 'calendar' %}" class="btn btn-outline">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

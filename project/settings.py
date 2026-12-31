@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'app',
     'projects',
+    'calendar_app',
 ]
 
 MIDDLEWARE = [
@@ -63,6 +64,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'calendar_app.context_processors.calendar_notification_context',
             ],
         },
     },
@@ -136,6 +138,7 @@ MAILERS = {
     },
 }
 
+#Need to configure an actual Email provider if going public
 DEFAULT_FROM_EMAIL = "Clockwork Chronos <noreply@example.com>"
 
 
@@ -144,6 +147,3 @@ AUTH_USER_MODEL = "app.User"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
-
-#Need to configure an actual Email provider if going public
-DEFAULT_FROM_EMAIL = "Clockwork Chronos <noreply@clockworkchronos.local>"

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% load calendar_tags %}
+
+{% block title %}My Calendar | Clockwork Chronos{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>My Calendar</h1>
+    <p>Manage your schedule and project commitments.</p>
+</section>
+
+<div class="calendar-container">
+
+    <div class="calendar-toolbar">
+
+        <div>
+            <h2>
+                {% if mode == "month" %}
+                    {{ month_name }}
+                {% else %}
+                    {{ selected_date|date:"F j, Y" }}
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="calendar-actions">
+
+            <a href="?date={{ previous_date|date:'Y-m-d' }}&view={{ mode }}"
+               class="btn btn-outline">
+                Previous
+            </a>
+
+            <a href="?view={{ mode }}"
+               class="btn btn-outline">
+                Today
+            </a>
+
+            <a href="?date={{ next_date|date:'Y-m-d' }}&view={{ mode }}"
+               class="btn btn-outline">
+                Next
+            </a>
+
+            <a href="{% url 'calendar_event_create' %}"
+               class="btn btn-gold">
+                + New Event
+            </a>
+
+            <a href="{% url 'calendar_notifications' %}"
+                class="btn btn-outline">
+                Notifications
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="calendar-view-options">
+
+        <a href="?view=month&date={{ selected_date|date:'Y-m-d' }}"
+           class="{% if mode == 'month' %}active{% endif %}">
+            Month
+        </a>
+
+        <a href="?view=week&date={{ selected_date|date:'Y-m-d' }}"
+           class="{% if mode == 'week' %}active{% endif %}">
+            Week
+        </a>
+
+        <a href="?view=day&date={{ selected_date|date:'Y-m-d' }}"
+           class="{% if mode == 'day' %}active{% endif %}">
+            Day
+        </a>
+
+    </div>
+
+    {% if mode == "month" %}
+
+        <div class="calendar-grid">
+
+            {% for day in weeks.0 %}
+                {% if forloop.first %}
+                    <div class="calendar-weekday">Monday</div>
+                    <div class="calendar-weekday">Tuesday</div>
+                    <div class="calendar-weekday">Wednesday</div>
+                    <div class="calendar-weekday">Thursday</div>
+                    <div class="calendar-weekday">Friday</div>
+                    <div class="calendar-weekday">Saturday</div>
+                    <div class="calendar-weekday">Sunday</div>
+                {% endif %}
+            {% endfor %}
+
+            {% for week in weeks %}
+                {% for day in week %}
+
+                    <div class="calendar-day
+                        {% if day.month != selected_date.month %}other-month{% endif %}
+                        {% if day == today %}calendar-today{% endif %}">
+
+                        <div class="calendar-day-number">
+                            {{ day.day }}
+                        </div>
+
+                        {% for event in events_by_day|get_item:day %}
+                            <a href="{% url 'calendar_event_detail' event.id %}"
+                               class="calendar-event event-{{ event.event_type }}">
+                                {{ event.start|date:"g:i A" }} {{ event.title }}
+                            </a>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="calendar-agenda">
+
+            {% for week in weeks %}
+                {% for day in week %}
+
+                    <div class="agenda-day">
+
+                        <h3>
+                            {{ day|date:"l, F j" }}
+                        </h3>
+
+                        {% for event in events_by_day|get_item:day %}
+
+                            <a href="{% url 'calendar_event_detail' event.id %}"
+                               class="agenda-event">
+
+                                <strong>{{ event.title }}</strong>
+
+                                <span>
+                                    {{ event.start|date:"g:i A" }}
+                                    –
+                                    {{ event.end|date:"g:i A" }}
+                                </span>
+
+                                <span>{{ event.get_event_type_display }}</span>
+
+                            </a>
+
+                        {% empty %}
+
+                            <p class="calendar-empty">
+                                No events scheduled.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
